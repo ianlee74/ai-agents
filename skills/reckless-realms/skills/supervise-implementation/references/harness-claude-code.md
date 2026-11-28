@@ -75,6 +75,13 @@ Archive the old supervisor (SKILL.md section 1, step 4) the same way once it rep
 `SendMessage` (`to`: its `local_…` id); its reply arrives as a cross-session turn, which can't
 start sessions ("No timers").
 
+## Adopting in-flight workers
+
+`mcp__ccd_session_mgmt__list_sessions` with `include_archived: true` gives each linked worker's
+`startedBy` (the id of the session that started it) and each session's archived state. The worker
+is orphaned when its starter is archived or not listed at all, or when it has no `startedBy`. An
+unarchived starter other than this session means ask the user first (SKILL.md section 1, step 5).
+
 ## Status links
 
 `mcp__ccd_session_mgmt__list_sessions` `{"linked": true}` gives each worker's `link`
