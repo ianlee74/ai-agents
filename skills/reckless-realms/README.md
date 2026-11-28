@@ -6,6 +6,18 @@ is also a Claude Code plugin.
 
 ## Skills
 
+### implement
+
+Say "implement 123" (or "work on content#12") in a Reckless Realms checkout, or run
+`/reckless-realms:implement`. It follows `sdlc:implement-issue` (claim, rename the session,
+propose and wait for a yes, sync with `main`, build, then test or PR it, which needs the `sdlc`
+plugin installed) with Reckless Realms rules on top:
+
+- every game window the session launches gets `RR_WINDOW_LABEL` set to the session's name (at
+  most 30 characters), so its title reads `Reckless Realms · <session> · pid <pid>`. Several
+  windows in one session each get a label naming what sets them apart (`host`, `guest`, a
+  character), or a number when nothing does.
+
 ### test
 
 Say "start a test game" or "start a local test". From the session's own reckless-realms checkout
@@ -52,7 +64,7 @@ Say "supervise implementation" or run `/reckless-realms:supervise-implementation
 desktop session. The session becomes a supervisor that watches `reckless-realms` and
 `reckless-realms-content` for open, unassigned tickets labelled `AI READY` and starts one worker
 session per ticket (oldest first, up to 3 in flight), titled `#N: title`. Each worker uses
-`sdlc:implement-issue` to claim, build, verify and open PRs, and never merges or posts. The
+`reckless-realms:implement` to claim, build, verify and open PRs, and never merges or posts. The
 supervisor:
 
 - answers workers' proposal, scope and next-slice questions itself, asking the user only about

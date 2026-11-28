@@ -1,6 +1,6 @@
 ---
 name: supervise-implementation
-description: "Supervise implementation of Reckless Realms GitHub tickets labelled AI READY, in both Reckless-Software/reckless-realms and Reckless-Software/reckless-realms-content. Starts one worker session per open, unassigned ticket (oldest first, up to 3 in flight) that uses sdlc:implement-issue to claim, build, verify and open PRs, shipping big tickets as small slices; keeps every worker moving without asking the user, except that a ticket labelled NEEDS MANUAL REVIEW waits for the user's test before its PRs merge; merges each PR as soon as it is ready (batching releases with [skip ci]); sweeps every open PR for merge conflicts after each merge and on every turn, starting a resolver session per conflicting PR that merges main, re-checks and pushes the fix to the PR; posts one player-facing Discord note per release; and archives and cleans up each worker only after its ticket is closed, its PRs are merged and its note is posted. Answers 'status' with a fixed table. Use whenever the user says 'supervise implementation', 'work the AI READY tickets', 'start implementation supervisor', 'implement the ready tickets', or asks for a supervisor that picks up AI READY tickets, even without naming the skill."
+description: "Supervise implementation of Reckless Realms GitHub tickets labelled AI READY, in both Reckless-Software/reckless-realms and Reckless-Software/reckless-realms-content. Starts one worker session per open, unassigned ticket (oldest first, up to 3 in flight) that uses reckless-realms:implement to claim, build, verify and open PRs, shipping big tickets as small slices; keeps every worker moving without asking the user, except that a ticket labelled NEEDS MANUAL REVIEW waits for the user's test before its PRs merge; merges each PR as soon as it is ready (batching releases with [skip ci]); sweeps every open PR for merge conflicts after each merge and on every turn, starting a resolver session per conflicting PR that merges main, re-checks and pushes the fix to the PR; posts one player-facing Discord note per release; and archives and cleans up each worker only after its ticket is closed, its PRs are merged and its note is posted. Answers 'status' with a fixed table. Use whenever the user says 'supervise implementation', 'work the AI READY tickets', 'start implementation supervisor', 'implement the ready tickets', or asks for a supervisor that picks up AI READY tickets, even without naming the skill."
 ---
 
 # Supervise implementation of AI READY tickets
@@ -107,7 +107,7 @@ ticket, see section 3). Fill every free slot on the same turn.
 
 A worker brief contains:
 
-- `Use the sdlc:implement-issue skill to work <repo> issue #<N> ("<title>", <url>).` Claim it
+- `Use the reckless-realms:implement skill to work <repo> issue #<N> ("<title>", <url>).` Claim it
   (assign @me), investigate, build, verify, commit, push and open the PR(s). The PR that
   finishes the ticket says `Closes #<N>` (`Closes Reckless-Software/<repo>#<N>` from the other
   repo).
