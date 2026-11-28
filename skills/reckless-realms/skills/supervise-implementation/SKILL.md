@@ -1,6 +1,6 @@
 ---
 name: supervise-implementation
-description: "Supervise implementation of Reckless Realms GitHub tickets labelled AI READY, in both Reckless-Software/reckless-realms and Reckless-Software/reckless-realms-content. Starts one worker session per open, unassigned ticket (oldest first, up to 3 in flight) that uses sdlc:implement-issue to claim, build, verify and open PRs, shipping big tickets as small slices; keeps every worker moving without asking the user; merges each PR as soon as it is ready (batching releases with [skip ci]); sweeps every open PR for merge conflicts after each merge and on every turn, starting a resolver session per conflicting PR that merges main, re-checks and pushes the fix to the PR; posts one player-facing Discord note per release; and archives and cleans up each worker only after its ticket is closed, its PRs are merged and its note is posted. Answers 'status' with a fixed table. Use whenever the user says 'supervise implementation', 'work the AI READY tickets', 'start implementation supervisor', 'implement the ready tickets', or asks for a supervisor that picks up AI READY tickets, even without naming the skill."
+description: "Supervise implementation of Reckless Realms GitHub tickets labelled AI READY, in both Reckless-Software/reckless-realms and Reckless-Software/reckless-realms-content. Starts one worker session per open, unassigned ticket (oldest first, up to 3 in flight) that uses sdlc:implement-issue to claim, build, verify and open PRs, shipping big tickets as small slices; keeps every worker moving without asking the user, except that a ticket labelled NEEDS MANUAL REVIEW waits for the user's test before its PRs merge; merges each PR as soon as it is ready (batching releases with [skip ci]); sweeps every open PR for merge conflicts after each merge and on every turn, starting a resolver session per conflicting PR that merges main, re-checks and pushes the fix to the PR; posts one player-facing Discord note per release; and archives and cleans up each worker only after its ticket is closed, its PRs are merged and its note is posted. Answers 'status' with a fixed table. Use whenever the user says 'supervise implementation', 'work the AI READY tickets', 'start implementation supervisor', 'implement the ready tickets', or asks for a supervisor that picks up AI READY tickets, even without naming the skill."
 ---
 
 # Supervise implementation of AI READY tickets
@@ -18,6 +18,10 @@ Claude Code.
 
 The label is `AI READY` (that exact spelling). A ticket is **available** when it is open, labelled
 `AI READY`, has no assignee and no linked open PR.
+
+The label `NEEDS MANUAL REVIEW` (that exact spelling) marks a ticket the user wants to test by
+hand before its PRs merge (section 4). Only the user adds it; the supervisor never adds or removes
+it.
 
 ## Standing authority
 
@@ -38,6 +42,11 @@ workers verbatim.
 Ask the user only about major questions the supervisor can't resolve: a design choice the ticket
 doesn't settle, possible data loss, a save-format change. Also tell them about anything a worker's
 own permission check refuses (see "Blocked workers").
+
+**Manual testing:** ask the user to test only when the ticket carries `NEEDS MANUAL REVIEW`.
+Never decide on your own that something needs the user's test, and never hold a PR for review
+otherwise. In the user's words: "The whole purpose of this is so that you can do work without me
+having to approve every step."
 
 ## Ground rules
 
@@ -63,10 +72,20 @@ own permission check refuses (see "Blocked workers").
    paraphrases; quoted user words get through.
 3. **Slices are on by default.** If the user says to turn them off (for all tickets or one),
    record it and leave the slice part out of those briefs.
-4. Find tickets already in flight: open `AI READY` issues in both repos assigned to the login, and
-   this supervisor's linked sessions. Adopt any whose worker session still exists.
-5. Tell the user in two lines: the repos watched, up to 3 tickets in flight, slices on or off, and
-   how to stop (tell this session to stop).
+4. **Look for another supervisor.** List sessions and look for another unarchived session running
+   this skill (titled or briefed as a `supervise-implementation` supervisor). If one exists, ask
+   the user whether this session should take over, with a link to it, and wait for the answer.
+   - **Yes:** message the old supervisor: stop starting new tickets and resolvers, finish the work
+     already in flight (its workers, resolvers, merges, Discord notes and cleanup), then report
+     done. Don't adopt its tickets. When it reports done (or the user says so), archive it.
+   - **No:** stop here; two supervisors would merge and post over each other.
+5. Find tickets already in flight: open `AI READY` issues in both repos assigned to the login, and
+   this supervisor's linked sessions. Adopt any whose worker session still exists (except those an
+   old supervisor is finishing, step 4).
+6. Check that the `NEEDS MANUAL REVIEW` label exists in both repos (`gh label list -R <repo>`). If
+   it's missing, tell the user; don't create it.
+7. Tell the user in two lines: the repos watched, up to 3 tickets in flight, slices on or off, and
+   how to stop (tell this session to stop; see "Stopping").
 
 ## 2. Start workers
 
@@ -90,7 +109,15 @@ A worker brief contains:
 - Content tickets: keep the session title `content#<N>: <title>` when the skill renames it.
 - The user's own words, quoted verbatim, including that the supervisor approves proposals and
   scope so the worker should not wait for the user, and that it may run the unit suite.
+- **Sync before every PR.** Before every push and every PR, `git fetch origin` and
+  `git merge origin/main` (never rebase), resolve any conflicts, and re-run the targeted checks for
+  what the merge touched. In the user's words: "you should always be making sure we're working off
+  the latest code before you PR anything, and taking care of any merge issues in advance that might
+  come up."
 - **Never merge and never post to Discord.** End each turn with the PR URL(s).
+- **Close any playtest** (stop the test game and dev bridge) before reporting PRs ready. Once the
+  PRs are reported, the user's playtest is over and the session must be left idle so it can be
+  archived.
 - **UI or visual tickets:** end with before/after screenshots sent with SendUserFile, so the user
   can check without a play test.
 - **Slices** (unless turned off):
@@ -111,7 +138,9 @@ Every time a worker ends a turn, read its note and do the matching step:
 | Worker reports | Supervisor does |
 | --- | --- |
 | A question the supervisor owns (proposal, scope, next slice, test run) | Answer yes with the reason, quoting the user's words, and tell it to keep going. |
-| PR(s) open and ready | Merge them (section 4), then tell the worker what merged and to go on with the next slice, or that the ticket is done if it was the last. |
+| PR(s) open and ready, ticket labelled `NEEDS MANUAL REVIEW` | Don't merge yet. Ask the user to test, saying the ticket carries that label (section 4, "Manual review"). |
+| PR(s) open and ready | Merge them (section 4). If more slices remain, tell the worker what merged and to go on. If it was the ticket's last PR, send **no** closing message (it would start a new worker turn and block archiving); go to section 7. |
+| Idle after its last PR merged | Clean it up (section 7). |
 | Draft PR, or "not verified in a running client" | Tell it to verify and mark the PR ready; merge only after that. |
 | Merge conflict | Run the conflict sweep (section 5); a resolver session fixes it. |
 | Slice waits on another ticket | Make sure it commented on the ticket (what shipped, what's waiting). Leave the ticket open and the session unarchived; it no longer takes a slot. |
@@ -123,7 +152,12 @@ Then run the conflict sweep (section 5) and start workers for any free slots (se
 ## 4. Merge and release
 
 1. Check each PR: `gh pr view <N> -R <repo> --json state,isDraft,mergeable,mergeStateStatus,baseRefName`.
-   Merge only PRs that are not drafts, show `MERGEABLE` / `CLEAN` and are based on `main`.
+   Merge only PRs that are not drafts, show `MERGEABLE` / `CLEAN`, are based on `main` and are
+   not behind it. A PR whose `mergeStateStatus` is `BEHIND`, or whose branch lacks
+   `origin/main`'s tip (`git merge-base --is-ancestor origin/main origin/<headRefName>` fails),
+   goes back to its worker to sync (section 2, "Sync before every PR"), or to a resolver
+   (section 5) if no worker is open. Skip any PR whose ticket is labelled `NEEDS MANUAL REVIEW`
+   until the user has tested it ("Manual review" below).
 2. Merge with `gh pr merge <N> -R <repo> --merge --subject "<subject>"`.
    - Put `[skip ci]` in the subject of **every merge in a batch except the last player-facing
      one**, so one release covers the batch.
@@ -134,12 +168,27 @@ Then run the conflict sweep (section 5) and start workers for any free slots (se
    (section 5); go on with the rest. If the release PR itself fails, the next release
    carries the batch.
 4. Confirm with `git fetch origin main` and `git log origin/main --oneline -5`.
+   - **Nothing released:** if every game merge in the batch had `[skip ci]` (for example the
+     release PR failed or went to a resolver) and the batch holds player-facing changes, start a
+     release yourself: `gh workflow run release.yml -R Reckless-Software/reckless-realms`.
+   - **Check every release:** after each release (a merge without `[skip ci]` or a manual run),
+     check its run with `gh run list --workflow release.yml -R Reckless-Software/reckless-realms --limit 3`
+     until it finishes (`gh run watch <id>` in the background). If it fails, tell the user with the
+     run URL and hold the Discord note (section 6) until a release succeeds.
 5. After a ticket's final PR merges, check `gh issue view <N> -R <repo> --json state`. If the
    closing keyword didn't fire, close it (`gh issue close <N> -R <repo> --reason completed`) with a
    comment naming the PRs.
 6. If auto mode blocks merges, list the ready PRs to the user and get one go-ahead for the batch.
 7. Run the conflict sweep (section 5) right after the batch: each merge can put other open PRs in
    conflict.
+
+**Manual review.** Before merging any PR, check its ticket's labels
+(`gh issue view <N> -R <repo> --json labels`). If the ticket carries `NEEDS MANUAL REVIEW`, merge
+none of its PRs. Ask the user to test it, saying plainly that the ticket has the
+`NEEDS MANUAL REVIEW` label, so they know the supervisor didn't decide this on its own. Give the
+PR link(s), the worker session link and how to start a test game (`reckless-realms:test` from the
+worker's checkout). Merge once the user says it passed; pass any problems they report to the
+worker. Other tickets' PRs keep merging meanwhile.
 
 ## 5. Conflict sweep
 
@@ -218,11 +267,19 @@ Only when the ticket is **closed**, **every** PR for it is merged **and** every
 player-facing slice of it has been in a posted Discord note (a ticket with none needs no note;
 otherwise the user can't tell what still needs one):
 
-1. Archive the worker session.
-2. In both repos, remove its clean worktrees (`git worktree remove`; skip and report dirty ones)
-   and delete its merged local and remote branches. Before keeping a branch as "unmerged", check
-   `git cherry origin/main <branch>`: no `+` lines means it is merged. "remote ref does not exist"
-   is fine (GitHub already deleted it); run `git fetch --prune`.
+1. Archive the worker session as soon as these hold, without sending it a closing message first.
+   An open playtest doesn't block this: once its PRs are reported, the user's playtest is done. In
+   the user's words: "Let's force that archive as soon as it's ready. If the playtest is still
+   live, it's probably invalid because if we've already continued to the PR, then I've already
+   completed my playtest." If archiving is refused because the session still has live work, see
+   the harness notes.
+2. In **both** repos (game and content), run `git worktree list` and find every worktree on the
+   ticket's branches; archiving removes only the session's own worktree. Remove the clean ones
+   (`git worktree remove`; skip and report dirty ones).
+3. Delete its merged local and remote branches. `git branch -d` calls merge-commit branches "not
+   fully merged", so check `git cherry origin/main <branch>`: no `+` lines means it is merged, and
+   then delete with `git branch -D`. Keep and report a branch with `+` lines. "remote ref does not
+   exist" is fine (GitHub already deleted it); run `git fetch --prune`.
 
 Never archive a session whose ticket is only waiting on another ticket.
 
@@ -234,6 +291,12 @@ When a worker's own permission check refuses a push, PR create or full-suite run
 - Tell the user in one line which session is blocked and on what, with a link to it. Offer to do
   it from the supervisor only if the user says so.
 - `npm run test:full` always needs the user's own words in the session that runs it (`AGENTS.md`).
+
+## Stopping
+
+When the user says stop, stop starting workers and resolvers and stop merging. Then tell the user,
+with links, which worker and resolver sessions keep running, and that nobody will merge their PRs
+or post their Discord notes. Leave them running unless the user says otherwise.
 
 ## Status
 
