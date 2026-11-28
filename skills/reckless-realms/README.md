@@ -56,17 +56,22 @@ session per ticket (oldest first, up to 3 in flight), titled `#N: title`. Each w
 supervisor:
 
 - answers workers' proposal, scope and next-slice questions itself, asking the user only about
-  major unsettled questions;
+  major unsettled questions, and asks the user to test only tickets labelled `NEEDS MANUAL REVIEW`;
+- has workers merge `main` before every push or PR, and merges only PRs that aren't behind `main`;
 - ships big tickets as small, self-contained slices (on by default), one PR each;
 - merges each PR as soon as it's ready, with `[skip ci]` on all but the last player-facing merge of
-  a batch, so one release covers the batch;
+  a batch, so one release covers the batch, starts a release itself when a batch released nothing,
+  and checks every release run;
 - sweeps every open PR in both repos for merge conflicts after each merge and on every turn, and
   starts a resolver session per conflicting PR that merges `main`, re-runs the unit suite and
   pushes the fix to the PR, then merges it;
 - posts one player-facing Discord note per release through the `RR_DISCORD_WEBHOOK` user
   environment variable;
-- archives a worker and removes its worktrees and merged branches once its ticket is closed, its
-  PRs are merged and its note is posted;
+- archives a worker as soon as its ticket is closed, its PRs are merged and its note is posted
+  (an open playtest doesn't block it), then removes its worktrees and merged branches in both
+  repos;
+- on start, offers to take over from another running supervisor, which finishes its in-flight
+  work and is then archived;
 - answers "status" with a table of active workers.
 
 It uses no timers: workers wake the supervisor when they finish.

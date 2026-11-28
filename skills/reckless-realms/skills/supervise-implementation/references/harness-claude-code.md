@@ -6,17 +6,20 @@ These need the Claude desktop app (Code tab). Most tools are deferred: load them
 ## No timers
 
 Don't create a cron, `/loop` or scheduled task. Timer turns can't start sessions: their starts are
-refused and fall back to a click-to-start card, which the user doesn't want. Starts work on a turn
-the user began and on a `<side-sessions-event>` turn that follows one. The chain that keeps work
-moving:
+refused and fall back to a click-to-start card, which the user doesn't want. A turn triggered by
+another session's message (a `<cross-session-message>`, such as a worker or old supervisor
+messaging this one) refuses starts the same way. Starts work on a turn the user began and on a
+`<side-sessions-event>` turn that follows one. The chain that keeps work moving:
 
 1. Start each worker with `wake_when_done: true`.
 2. When no worker is still working, the app continues the supervisor with a
    `<side-sessions-event>` turn. Handle every note in it (section 3), run the conflict sweep
    (section 5) and start the next workers and resolvers there.
 3. Any user turn also continues the chain: sweep for conflicts, check GitHub and refill free slots.
-4. If a start is refused anyway, say in one line that the next user message will start it, and
-   start it on that message.
+4. On a turn that refuses starts (timer or cross-session message), do everything else (answer,
+   merge, sweep) and keep a list of the starts owed. Start them on the next user turn or
+   `<side-sessions-event>` turn. If a start is refused anyway, say in one line that it is queued
+   for the next such turn, and start it then. Don't leave a click-to-start card.
 
 ## Starting a worker
 
@@ -51,7 +54,26 @@ tells you to end the turn, so a start sent afterwards never happens.
 `mcp__ccd_session_mgmt__archive_session` with the worker's id and a reason such as
 `"#<N> closed, PRs merged, Discord posted"`. If a hook adds a `session` field and asks for a
 retry, retry once with exactly that input. Archiving removes the session's own worktree; other
-worktrees and branches it made (for example in the content repo) are the supervisor's to clean up.
+worktrees and branches it made (for example in the content repo) are the supervisor's to clean up
+(SKILL.md section 7).
+
+If archiving is refused with "still has live work":
+
+- **A turn is running**, often one the supervisor's own message started: don't message it again.
+  Archive on its next idle note (the `<side-sessions-event>` after it ends).
+- **A playtest or other background process is still open:** the playtest is over once PRs are
+  reported, so stop it: `mcp__ccd_session_mgmt__stop_session` on the worker, then archive.
+- **Remote Control is on:** turn it off with `mcp__ccd_session_mgmt__set_remote_control`, then
+  archive.
+
+Archive the old supervisor (SKILL.md section 1, step 4) the same way once it reports its work done.
+
+## Finding another supervisor
+
+`mcp__ccd_session_mgmt__list_sessions` (unarchived) and look for titles or first prompts naming
+`supervise-implementation` or "supervise implementation", other than this session. Message it with
+`SendMessage` (`to`: its `local_…` id); its reply arrives as a cross-session turn, which can't
+start sessions ("No timers").
 
 ## Status links
 
