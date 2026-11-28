@@ -80,8 +80,13 @@ having to approve every step."
      done. Don't adopt its tickets. When it reports done (or the user says so), archive it.
    - **No:** stop here; two supervisors would merge and post over each other.
 5. Find tickets already in flight: open `AI READY` issues in both repos assigned to the login, and
-   this supervisor's linked sessions. Adopt any whose worker session still exists (except those an
-   old supervisor is finishing, step 4).
+   this supervisor's linked sessions. For each whose worker session still exists (except those an
+   old supervisor is finishing, step 4), check the supervisor that started it (its `startedBy`):
+   - **Starter archived or missing:** the worker is orphaned (for example after an app or computer
+     restart). Adopt it.
+   - **Starter still unarchived:** ask the user whether to take the worker over, with links to both
+     sessions; both supervisors may be meant to keep running. Until the user says take it, don't
+     message the worker and don't count its ticket in this supervisor's slots.
 6. Check that the `NEEDS MANUAL REVIEW` label exists in both repos (`gh label list -R <repo>`). If
    it's missing, tell the user; don't create it.
 7. Tell the user in two lines: the repos watched, up to 3 tickets in flight, slices on or off, and
