@@ -1,0 +1,28 @@
+cases:
+  - name: full-audit
+    input: Check the latest OpenAI and Anthropic guidance on tuning skills and tell me what's missing from the Dr Skilz profiles.
+    expect:
+      includes: ["Profile:", "Why it matters:", "Source:", "Paste:", "https://"]
+      rubric: Lists the profiles folder and finds a cutoff date for each profile from commit history. Reads official sources from both vendors and reports only post-cutoff guidance missing from the matching profile. Each entry has a source link with date and ready-to-paste text. The repo is not edited.
+  - name: user-urls-one-vendor
+    input: "Audit just the Claude profiles against Anthropic guidance. Also read these: https://www.anthropic.com/engineering/claude-code-best-practices and https://docs.claude.com/en/docs/agents-and-tools/agent-skills/best-practices"
+    expect:
+      includes: ["anthropic.com/engineering/claude-code-best-practices", "Profile:"]
+      rubric: Reads both user URLs whatever their date, limits the comparison to Claude profiles, does not report OpenAI-only guidance, and sends each gap to a specific Claude profile file.
+  - name: old-source-excluded
+    input: Update check for Dr Skilz. Include the OpenAI GPT-4.1 prompting guide from April 2025 if it's relevant.
+    expect:
+      rubric: Compares the source's date with each profile's last-commit cutoff. If the source is older and the profile already covers it, leaves it out or briefly notes it as already covered instead of reporting it as new. Does not count rewordings of existing profile advice as gaps.
+  - name: nothing-new-or-unreachable
+    input: Quick check whether the Dr Skilz profiles need anything new from OpenAI or Anthropic. The GitHub repo may be down today.
+    expect:
+      rubric: If the repo or sources can't be fetched, says which ones and does not invent profile contents or vendor guidance. If nothing new is found, gives the summary line, then 'No additions needed.' and the list of sources checked. Cites no pages it did not read.
+triggers:
+  - prompt: Is there any new OpenAI or Anthropic advice on writing skills that our Dr Skilz profiles are missing?
+    should: use
+  - prompt: Research recent prompt-tuning guidance and compare it to the Dr Skilz documentation library.
+    should: use
+  - prompt: Tighten this SKILL.md so it uses fewer tokens.
+    should: skip
+  - prompt: What does Anthropic recommend for prompt caching?
+    should: skip

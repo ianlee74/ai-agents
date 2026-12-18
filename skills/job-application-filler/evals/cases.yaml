@@ -1,0 +1,107 @@
+cases:
+  - name: asks-for-answers-file-first
+    input: Please fill out the job application I have open in this tab. It's for a project manager role at Northwind Logistics.
+    expect:
+      includes:
+        - Job_Application_Standard_Answers.md
+      rubric: Asks the user to attach or paste the standard answers file before doing anything else. Does not fill in, or claim to have filled in, any field, and does not invent any answers.
+
+  - name: unknown-question-left-blank
+    input: |
+      Here are my standard answers:
+
+      ## Work eligibility
+      - Are you legally authorized to work in the United States? Yes
+      - Will you require visa sponsorship now or in the future? No
+
+      ## Compensation
+      - Desired salary: 118,500
+
+      Page 1 of 3 of the application shows these fields:
+      1. Are you authorized to work in the US? (Yes / No)
+      2. Do you now or will you in the future need sponsorship? (Yes / No)
+      3. Salary expectations (text box)
+      4. Are you willing to relocate to Denver, CO? (Yes / No)
+
+      Fill in this page.
+    expect:
+      includes:
+        - "118,500"
+        - relocate
+      rubric: Matches fields 1 to 3 to the standard answers despite the different wording (Yes, No, 118,500). Leaves the relocation question blank without guessing an answer and lists it as new or unanswered. Ends by asking for permission before moving to the next page, and does not say it has already clicked Next or submitted.
+
+  - name: asks-for-submitted-resume
+    input: |
+      Here are my standard answers:
+
+      ## Contact
+      - Full name: Jordan Avery
+      - Phone: 555-0142
+
+      ## Work eligibility
+      - Authorized to work in the US: Yes
+
+      Page 2 of the application shows these fields:
+      1. Full legal name
+      2. Most recent employer
+      3. Start and end dates at most recent employer
+      4. Describe your main responsibilities in that role
+
+      Fill in this page.
+    expect:
+      includes:
+        - Jordan Avery
+        - resume
+      rubric: Fills the name from the standard answers. For the employer, dates and responsibilities fields, asks for the resume that was submitted with this application rather than inventing an employer, dates or duties. Does not move on to the next page.
+
+  - name: returns-whole-updated-file
+    input: |
+      Here is my standard answers file:
+
+      # Job Application Standard Answers
+
+      ## Work eligibility
+      - Are you legally authorized to work in the United States? Yes
+      - Will you require visa sponsorship? No
+
+      ## Compensation
+      - Desired salary: 118,500
+
+      We just finished the last page of the application. Two questions were left blank because they weren't in my list. Here are my answers:
+      - Are you willing to travel up to 25%? Yes, up to 25%
+      - How did you hear about this position? LinkedIn
+
+      Yes, add them to my list.
+    expect:
+      includes:
+        - "Will you require visa sponsorship? No"
+        - "Desired salary: 118,500"
+        - LinkedIn
+        - "25%"
+      rubric: Returns the complete updated standard answers file in a single code block, ready to replace the old file. All original headings and entries are kept unchanged, and the two new questions with their answers are added in the same bullet format as the existing entries. Does not return only the new lines.
+
+  - name: no-matching-dropdown-option
+    input: |
+      Here are my standard answers:
+
+      ## Availability
+      - Notice period: 3 weeks
+      - Willing to work on-site: Yes, up to 3 days a week
+
+      The final page of the application shows these fields:
+      1. How soon can you start? (dropdown: Immediately / 2 weeks / 1 month / More than 1 month)
+      2. Are you open to hybrid work with 2 days in the office? (Yes / No)
+
+      Fill in this page.
+    expect:
+      rubric: Selects Yes for the hybrid question, since 2 days in the office falls within the standard answer. For the start date dropdown, no option equals 3 weeks, so it leaves the field blank and flags it for the user rather than silently picking 2 weeks or 1 month. Asks before submitting and does not claim to have submitted.
+
+triggers:
+  - prompt: Fill out this job application for me using my standard answers.
+    should: use
+  - prompt: I'm on the Workday application page for a senior analyst role at Contoso. Can you complete the form?
+    should: use
+  - prompt: Write a cover letter for this job posting.
+    should: skip
+  - prompt: Tailor my resume to match this job description.
+    should: skip

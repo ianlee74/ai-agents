@@ -1,0 +1,41 @@
+{
+  "ranAt": "2026-12-17T20:47:46.996Z",
+  "configs": [
+    {
+      "model": "claude-opus-5-5",
+      "effort": null,
+      "passRate": 0.9333333333333333,
+      "triggerPassRate": 1,
+      "avgSeconds": 6.57,
+      "avgTokens": 3819,
+      "avgCostUSD": 0.024115559999999998,
+      "cases": [
+        {
+          "name": "asks-for-answers-file-first",
+          "passed": 2,
+          "runs": 3
+        },
+        {
+          "name": "unknown-question-left-blank",
+          "passed": 3,
+          "runs": 3
+        },
+        {
+          "name": "asks-for-submitted-resume",
+          "passed": 3,
+          "runs": 3
+        },
+        {
+          "name": "returns-whole-updated-file",
+          "passed": 3,
+          "runs": 3
+        },
+        {
+          "name": "no-matching-dropdown-option",
+          "passed": 3,
+          "runs": 3
+        }
+      ]
+    }
+  ]
+}
