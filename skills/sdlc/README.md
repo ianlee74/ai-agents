@@ -6,6 +6,41 @@ plugin.
 
 ## Skills
 
+### app-init
+
+Starts a new app on a standard foundation ("new app called Ledger", "set up a new Electron app").
+It interviews you one topic at a time:
+
+- the name;
+- whether the repo is public or private, and whether it's open source (it never assumes either);
+- which AI providers to offer, and whether to include an in-app Assistant;
+- a quiz about the UI you have in mind.
+
+Then it scaffolds the app, shows you screenshots, and, once you confirm, creates and configures
+the GitHub repo.
+
+- **Electron for now:** electron-vite, React and TypeScript, with installers for Windows, macOS
+  and Linux. Templates live in [`skills/app-init/assets/`](skills/app-init/assets/), so other
+  types (web) can sit beside it later.
+- **AI built in:** a provider layer covering Anthropic, OpenAI, Ollama, Claude Code and Codex
+  (whichever you pick), with keys encrypted by the OS, a Settings page, and one `chat()` call for
+  features to use.
+- **Its own look:** the quiz becomes `docs/UI-STANDARDS.md` and design tokens in code.
+- **Docs agents work from:** `AGENTS.md` is the only agent rules file (no `CLAUDE.md`). There's
+  also a user guide shown in the app, plus architecture, spec, AI, releasing and decision records.
+  Tests fail on broken doc links, on a user-guide gap, or if a `CLAUDE.md` appears.
+- **Releases:**
+  - Public apps release automatically when changes merge to main. The version comes from PR
+    titles or `release:*` labels. Windows and Linux copies update themselves; macOS links to the
+    download until it's signed.
+  - Private apps release by hand.
+  - Every app has `npm run release`.
+- **GitHub set up:** the SDLC and release labels, Dependabot, and protection on main requiring CI.
+
+Two Node scripts do the mechanical work: `scaffold.mjs` (templates plus your answers make the
+app) and `github-setup.mjs` (labels and repo settings; safe to re-run, `--dry-run` to preview).
+Requires Node.js 24+, `git`, and `gh` signed in.
+
 ### implement-issue
 
 Works a GitHub issue from number to finished change ("implement 123", "work on ticket 123"): finds
@@ -49,9 +84,9 @@ claude plugin install sdlc@ianlee74-ai-agents
 ```
 
 From a local clone, use the clone's path in place of `ianlee74/ai-agents`. Restart Claude Code, then
-say "PR it" or run `/sdlc:ship`.
+say "PR it" or run `/sdlc:ship`, or say "start a new app" or run `/sdlc:app-init`.
 
 ### Other harnesses
 
-Copy or symlink `skills/implement-issue/` and `skills/ship/` into the directory your harness loads Agent Skills from (see its
-documentation), keeping each skill's `scripts/` or `references/` folder alongside its `SKILL.md`.
+Copy or symlink `skills/app-init/`, `skills/implement-issue/` and `skills/ship/` into the directory your harness loads Agent Skills from (see its
+documentation), keeping each skill's `scripts/`, `references/` or `assets/` folder alongside its `SKILL.md`.

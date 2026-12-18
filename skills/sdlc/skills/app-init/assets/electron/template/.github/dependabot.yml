@@ -1,0 +1,16 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      # One PR for the build toolchain, which has to move together.
+      toolchain:
+        patterns: ["electron", "electron-*", "vite", "@vitejs/*", "vitest", "typescript"]
+    labels: ["dependencies", "release:patch"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    labels: ["dependencies", "release:none"]

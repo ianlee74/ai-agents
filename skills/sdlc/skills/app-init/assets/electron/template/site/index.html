@@ -1,0 +1,61 @@
+<!doctype html>
+<!--
+  @@APP_NAME@@'s website, published to GitHub Pages by .github/workflows/pages.yml whenever site/
+  changes on main. It's a starting point: plain HTML and CSS, no build step.
+  The "site:" comments mark what's still to write. Remove each one once its part is done.
+  Keep it true to the app: describe only what the current release does (docs/USER-GUIDE.md).
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@@APP_NAME@@</title>
+    <meta name="description" content="@@APP_DESCRIPTION@@" />
+    <link rel="icon" href="icon.png" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <img class="icon" src="icon.png" alt="" width="96" height="96" />
+      <h1>@@APP_NAME@@</h1>
+      <p class="tagline">@@APP_DESCRIPTION@@</p>
+      <p class="actions">
+        <a class="button" href="https://github.com/@@OWNER@@/@@APP_SLUG@@/releases/latest">Download</a>
+        <a class="button secondary" href="https://github.com/@@OWNER@@/@@APP_SLUG@@">View on GitHub</a>
+      </p>
+      <p class="platforms">For Windows, macOS and Linux</p>
+    </header>
+
+    <main>
+      <!-- site: add a screenshot of the app (save it as site/screenshot.png) once the UI is settled. -->
+      <section class="screenshot-placeholder" aria-hidden="true">Screenshot coming soon</section>
+
+      <section>
+        <h2>What it does</h2>
+        <!-- site: replace with three or four features, in the words the user guide uses. -->
+        <ul class="features">
+          <li><strong>Coming soon.</strong> @@APP_NAME@@ is in early development.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Install</h2>
+        <ul>
+          <li><strong>Windows:</strong> the <code>.exe</code> installer. It isn't code-signed yet, so SmartScreen may warn: press <strong>More info</strong>, then <strong>Run anyway</strong>.</li>
+          <li><strong>macOS:</strong> the <code>.dmg</code> for your Mac (<code>arm64</code> for Apple Silicon, <code>x64</code> for Intel). The first time, right-click the app in Applications and choose <strong>Open</strong>.</li>
+          <li><strong>Linux:</strong> the <code>.AppImage</code>. Make it executable and run it.</li>
+        </ul>
+        <p>Installed copies update themselves on Windows and Linux.</p>
+      </section>
+    </main>
+
+    <footer>
+      <a href="https://github.com/@@OWNER@@/@@APP_SLUG@@">Source</a>
+      · <a href="https://github.com/@@OWNER@@/@@APP_SLUG@@/releases">Releases</a>
+      · <a href="https://github.com/@@OWNER@@/@@APP_SLUG@@/issues">Report a problem</a>
+@@if openSource@@
+      · MIT License
+@@endif@@
+    </footer>
+  </body>
+</html>

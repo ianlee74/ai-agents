@@ -1,0 +1,51 @@
+# Installers for Windows (NSIS), macOS (dmg + zip) and Linux (AppImage).
+# `npm run dist` builds the ones for the machine it runs on into release/ and never publishes.
+# `npm run release` builds and, with --publish, uploads them to a GitHub Release (docs/RELEASING.md).
+# The version comes from the release (-c.extraMetadata.version=X.Y.Z), not from package.json.
+appId: @@APP_ID@@
+productName: @@APP_NAME@@
+directories:
+  output: release
+  buildResources: build
+files:
+  - out/**
+  - package.json
+extraResources:
+  # The user guide: shown under Help@@ASSISTANT_GUIDE_NOTE@@.
+  - from: docs/USER-GUIDE.md
+    to: USER-GUIDE.md
+win:
+  icon: build/icon.png
+  target:
+    - target: nsis
+      arch: [x64]
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  runAfterFinish: true
+  # No spaces: latest.yml names the installer with dashes, so the file must match it.
+  artifactName: @@ARTIFACT@@-Setup-${version}.${ext}
+mac:
+  icon: build/icon.png
+  category: public.app-category.productivity
+  # Unsigned until signing is set up (docs/RELEASING.md). CI ad-hoc signs so Apple Silicon can run it.
+  target:
+    - target: dmg
+      arch: [arm64, x64]
+    - target: zip
+      arch: [arm64, x64]
+  artifactName: @@ARTIFACT@@-${version}-${arch}.${ext}
+linux:
+  icon: build/icon.png
+  category: Utility
+  target:
+    - target: AppImage
+      arch: [x64]
+  artifactName: @@ARTIFACT@@-${version}-${arch}.${ext}
+publish:
+  provider: github
+  owner: @@OWNER@@
+  repo: @@APP_SLUG@@
+  releaseType: release

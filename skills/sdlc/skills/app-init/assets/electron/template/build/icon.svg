@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Placeholder icon: the app's initials on its accent color. Replace with a real design (docs/UI-STANDARDS.md). -->
+  <rect x="64" y="64" width="896" height="896" rx="200" fill="@@UI_L_ACCENT@@"/>
+  <text x="512" y="512" dominant-baseline="central" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="400" font-weight="700" fill="@@UI_L_ACCENT_TEXT@@">@@INITIALS@@</text>
+</svg>

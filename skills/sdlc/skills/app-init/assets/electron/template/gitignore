@@ -1,0 +1,11 @@
+node_modules/
+out/
+dist/
+release/
+.vite/
+*.log
+.env
+.env.*
+e2e/screenshots/
+site/tokens.css
+site/icon.png
