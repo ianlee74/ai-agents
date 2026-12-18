@@ -1,0 +1,15 @@
+name: Feature request
+description: Something new, or a change to how something works.
+labels: ["needs-triage"]
+body:
+  - type: textarea
+    id: want
+    attributes:
+      label: What do you want to do?
+      description: The outcome you're after, and why. A sketch or example helps.
+    validations:
+      required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: How do you do it now?

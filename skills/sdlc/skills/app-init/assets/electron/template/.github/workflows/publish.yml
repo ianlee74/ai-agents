@@ -1,0 +1,67 @@
+name: Publish
+# Releases the installers a successful Release now run built, if main hasn't moved since: creates
+# the vX.Y.Z GitHub Release (tagging the commit it was built from) with every platform's files and
+# update feed, and notes generated from the merged pull requests. Nothing is committed to main.
+# Installed apps update from the release. See docs/RELEASING.md.
+on:
+  workflow_run:
+    workflows: ["Release now"]
+    branches: [main]
+    types: [completed]
+# Never cancelled: a half-made release is worse than a late one.
+concurrency:
+  group: publication
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  publish:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: write
+    env:
+      SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
+      RUN_ID: ${{ github.event.workflow_run.id }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Find the build
+        id: candidate
+        run: npm run --silent release:candidate
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.candidate.outputs.version != ''
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}
+          pattern: installers-*-${{ steps.candidate.outputs.version }}
+          merge-multiple: true
+          path: packages
+      - name: Check the installer files
+        if: steps.candidate.outputs.version != ''
+        run: npm run --silent release:candidate -- assets packages
+      - name: Publish the release
+        if: steps.candidate.outputs.version != ''
+        env:
+          VERSION: ${{ steps.candidate.outputs.version }}
+        run: |
+          set -euo pipefail
+          if [[ "$(git ls-remote origin refs/heads/main | cut -f1)" != "$SOURCE_SHA" ]]; then
+            echo "A newer main revision superseded this build."
+            exit 0
+          fi
+          notes="Windows and macOS builds aren't code-signed yet. On Windows, SmartScreen may warn: press **More info**, then **Run anyway**. On macOS, right-click the app and choose **Open** the first time."
+          gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$SOURCE_SHA" \
+            --title "@@APP_NAME@@ $VERSION" --notes "$notes" --generate-notes packages/*

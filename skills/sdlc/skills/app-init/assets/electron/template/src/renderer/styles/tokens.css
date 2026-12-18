@@ -1,0 +1,52 @@
+/*
+ * Design tokens: the single source of the app's look (docs/UI-STANDARDS.md).
+ * Components use these variables only. Never hard-code a color, font, radius or spacing value in
+ * a component; add or change a token here, and record why in UI-STANDARDS.md.
+ */
+/*
+ * Light first, then dark. Which one shows follows Settings > Appearance > Theme: the main process
+ * sets Electron's nativeTheme.themeSource ("system", "light" or "dark"), and that drives
+ * prefers-color-scheme here. Every color needs a value in both palettes.
+ */
+:root {
+  color-scheme: light;
+  --color-bg: @@UI_L_BG@@;
+  --color-surface: @@UI_L_SURFACE@@;
+  --color-text: @@UI_L_TEXT@@;
+  --color-muted: @@UI_L_MUTED@@;
+  --color-border: @@UI_L_BORDER@@;
+  --color-accent: @@UI_L_ACCENT@@;
+  --color-accent-text: @@UI_L_ACCENT_TEXT@@;
+  --color-danger: #c62828;
+  --color-success: #2e7d32;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --color-bg: @@UI_D_BG@@;
+    --color-surface: @@UI_D_SURFACE@@;
+    --color-text: @@UI_D_TEXT@@;
+    --color-muted: @@UI_D_MUTED@@;
+    --color-border: @@UI_D_BORDER@@;
+    --color-accent: @@UI_D_ACCENT@@;
+    --color-accent-text: @@UI_D_ACCENT_TEXT@@;
+    --color-danger: #ef5350;
+    --color-success: #66bb6a;
+  }
+}
+
+:root {
+  --font-sans: @@UI_FONT_SANS@@;
+  --font-mono: @@UI_FONT_MONO@@;
+  --font-size: @@UI_FONT_SIZE@@;
+  --radius: @@UI_RADIUS@@;
+  /* Spacing: multiples of one unit. Use var(--space-N), never raw pixel gaps. */
+  --space-1: calc(@@UI_SPACE@@ * 1);
+  --space-2: calc(@@UI_SPACE@@ * 2);
+  --space-3: calc(@@UI_SPACE@@ * 3);
+  --space-4: calc(@@UI_SPACE@@ * 4);
+  --space-6: calc(@@UI_SPACE@@ * 6);
+  --nav-width: 220px;
+  --focus-ring: 0 0 0 2px var(--color-accent);
+  --motion: @@UI_MOTION@@;
+}

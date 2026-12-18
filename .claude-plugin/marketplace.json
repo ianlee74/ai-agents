@@ -16,8 +16,8 @@
     {
       "name": "sdlc",
       "source": "./skills/sdlc",
-      "description": "Skills for the software development lifecycle. Includes ship, which closes out a coding session: commit, push, open a PR, merge, clean up the branch and worktree, and archive the session, without ever pushing new work onto an already-merged PR; and implement-issue, which works a GitHub issue from claim to finished change, stopping for approval of the proposal and again before the PR.",
-      "version": "0.5.1"
+      "description": "Skills for the software development lifecycle. Includes app-init, which starts a new app (Electron for now) from a standard foundation after interviewing you about it: AI provider settings, its own UI standards from a design quiz, the standard docs and AGENTS.md, doc checks, CI, auto-updating releases for public apps, a local release script, and a configured GitHub repo; ship, which closes out a coding session: commit, push, open a PR, merge, clean up the branch and worktree, and archive the session, without ever pushing new work onto an already-merged PR; and implement-issue, which works a GitHub issue from claim to finished change, stopping for approval of the proposal and again before the PR.",
+      "version": "0.6.0"
     },
     {
       "name": "reckless-realms",
